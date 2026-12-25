@@ -1,0 +1,47 @@
+# Lenovo Legion M6X SE 2.4G mouse (VID 17EF / PID 61DB).
+#
+# The control collection is vendor usage 0001:0000, with a leading zero
+# Report-ID slot on Windows and 32-byte wire reports in both directions:
+#   request:  10 00 00 00 ... 00  (GET_INFO, checksum is 0 for the empty payload)
+#   reply:    10 00 01 0b "M602" ... charge@12, battery@13, connect@14 ... cks@31
+#   checksum: sum(wire[4..=30]) & 0xff, stored in wire[31]
+#
+# Verified on real hardware (2.4 GHz receiver): 79% while discharging, matching
+# the protocol reference in ZXCLF/m6x-toolkit (m6x_status.py). The toolkit's
+# fields: GET_INFO 0x10, battery at wire[13], charging at wire[12],
+# connect at wire[14]. Reply frames with connect != 1 are reported as sleeping
+# so a cached percentage is not shown as live.
+
+[[devices]]
+id = "lenovo-legion-m6x-se-24g"
+name = "Lenovo Legion M6X SE 2.4G"
+kind = "mouse"
+vendor_id = 0x17EF
+product_id = 0x61DB
+product_contains = "M6X SE"
+usage_page = 0x0001
+usage = 0x0000
+input_len = 33
+output_len = 33
+protocol = "generic_frame"
+
+[devices.params]
+report_len = 33
+request_hex = "00 10"
+request_checksum = "sum8"
+request_checksum_start = 5
+request_checksum_end = 32
+request_checksum_offset = 32
+reply_prefix_hex = "00 10 00 01"
+reply_checksum = "sum8"
+reply_checksum_start = 5
+reply_checksum_end = 32
+reply_checksum_offset = 32
+battery_offset = 14
+battery_max = 100
+status_offset = 13
+charging_values = [1]
+discharging_values = [0]
+online_offset = 15
+online_values = [1]
+timeout_ms = 700
